@@ -1,0 +1,55 @@
+appId: id.cu.antrian
+productName: G-AntreEasy
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md,PLANNING.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,vitest.config.*}'
+  # audio/ = rekaman asli; yang dipakai aplikasi hasil impor di resources/audio
+  - '!{test,scripts,resources,audio}/**'
+  # Binary PostgreSQL tidak boleh di dalam app.asar (harus bisa dieksekusi); disalin lewat extraResources.
+  - '!node_modules/@embedded-postgres/**'
+  # Hasil build, database dev, dokumentasi, dan arsip tidak ikut dibungkus
+  - '!{dist,dist-ia32,.devdb,panduan,audio-lama,build}/**'
+  - '!{*.zip,UJI-COBA.md,*.tsbuildinfo}'
+extraResources:
+  # Suara panggilan bawaan (satu file per kata) → resources/audio
+  - from: resources/audio
+    to: audio
+  - from: node_modules/@embedded-postgres/windows-x64/native
+    to: pgsql
+    filter:
+      - '**/*'
+      - '!pg-symlinks.json'
+  # Opsional: taruh vc_redist.x64.exe di build/vcredist/ agar installer memasangnya sendiri
+  # bila belum ada di PC (dibutuhkan postgres.exe). Folder kosong / tidak ada = dilewati.
+  - from: build/vcredist
+    to: vcredist
+    filter:
+      - '*.exe'
+win:
+  icon: build/icon.ico
+  executableName: antrian-cu
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+  # Aturan firewall (postgres.exe port 5432 & server pembaruan port 8080, jaringan Private)
+  # + pemasangan Visual C++ Redistributable bila ada.
+  include: build/installer.nsh
+# Hanya agar `latest.yml` ikut dibuat. Alamat sebenarnya ditentukan aplikasi saat berjalan:
+# http://<alamat PC server>:8080/ (folder C:\ProgramData\AntrianCU\updates di PC server).
+publish:
+  provider: generic
+  url: http://192.168.1.10:8080/

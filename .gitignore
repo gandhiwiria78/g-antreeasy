@@ -1,0 +1,12 @@
+node_modules
+out
+dist
+dist-ia32
+INSTALL
+showreel
+System Volume Information
+*.log*
+.DS_Store
+*.tsbuildinfo
+.devdb
+

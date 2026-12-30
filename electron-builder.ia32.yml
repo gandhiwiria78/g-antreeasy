@@ -1,0 +1,43 @@
+# Build 32-bit untuk PC Kasir / CS / Admin (Windows 10 32-bit). Tanpa PostgreSQL bawaan:
+# PC ini tidak boleh dijadikan server database (server tetap di PC 64-bit).
+# Electron 44+ tidak lagi menyediakan build Windows 32-bit, jadi dipakai 43.x.
+# Jalankan: npm run build:win32
+appId: id.cu.antrian
+productName: G-AntreEasy
+electronVersion: 43.8.7
+directories:
+  buildResources: build
+  output: dist-ia32
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md,PLANNING.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,vitest.config.*}'
+  - '!{test,scripts,resources,audio}/**'
+  - '!node_modules/@embedded-postgres/**'
+  # Hasil build, database dev, dokumentasi, dan arsip tidak ikut dibungkus
+  - '!{dist,dist-ia32,.devdb,panduan,audio-lama,build}/**'
+  - '!{*.zip,UJI-COBA.md,*.tsbuildinfo}'
+extraResources:
+  - from: resources/audio
+    to: audio
+win:
+  executableName: antrian-cu
+  target:
+    - target: nsis
+      arch: [ia32]
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  artifactName: ${name}-${version}-ia32-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+  include: build/installer.nsh
+publish:
+  provider: generic
+  url: http://192.168.1.10:8080/
+  channel: ia32
