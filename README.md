@@ -17,7 +17,7 @@ Tidak perlu install PostgreSQL. Binary PostgreSQL 18 ikut di dalam installer
 
 Yang dilakukan aplikasi di PC server:
 
-- Data di `C:\ProgramData\AntrianCU\pgdata`, log di `C:\ProgramData\AntrianCU\postgres.log`.
+- Data di `C:\ProgramData\G-AntreEasy\pgdata`, log di `C:\ProgramData\G-AntreEasy\postgres.log`.
 - Server dinyalakan/dimatikan lewat `pg_ctl` bersama aplikasi (shutdown bersih saat keluar).
 - Superuser `postgres` memakai password acak (terenkripsi DPAPI di `superuser.key`) dan hanya
   boleh login dari PC itu sendiri. User aplikasi (`antrian`) boleh login dari subnet LAN yang sama.
@@ -40,10 +40,7 @@ ada (lebih natural), kalau tidak dirangkai dari kata.
 Contoh: A023 ke Kasir 1 → `bel · nomor-antrean · a · 23 · silakan-menuju · kasir · satu`;
 B065 → `… · b · enam · puluh · lima · …`.
 
-**Sumber rekaman: folder `audio/`** — suara ElevenLabs (voice "Antrian", model Eleven v4, stability 0.5,
-similarity 0.75, MP3 44.1 kHz): `1.mp3`…`99.mp3`, `nol`, `A.mp3`…`H.mp3`, `nomor antrian.mp3`,
-`silahkan-menuju.mp3`, `kasir.mp3`, `divisi-kredit.mp3`, `cs.mp3`, …, plus `bell.wav`. Rekaman lama
-ada di `audio-lama/`. Setelah mengganti/menambah rekaman, jalankan:
+**Sumber rekaman: folder `audio/`** — rekaman suara per kata (format MP3 44.1 kHz / WAV): `1.mp3`…`99.mp3`, `nol`, `A.mp3`…`H.mp3`, `nomor antrian.mp3`, `silahkan-menuju.mp3`, `kasir.mp3`, `divisi-kredit.mp3`, `cs.mp3`, …, plus `bell.wav`. Setelah mengganti/menambah rekaman, jalankan:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File scripts/import-audio.ps1
@@ -55,7 +52,7 @@ Skrip memotong hening awal/akhir, menyamakan volume, dan menulis hasilnya ke `re
 "Customer Service". Belum ada rekaman: huruf I–Z (bila ada layanan baru).
 
 Rekaman khusus satu PC Display: Setup → Suara panggilan → **Buka folder rekaman**
-(`C:\ProgramData\AntrianCU\audio`, berisi `DAFTAR-FILE.txt`); file di sana menimpa suara bawaan.
+(`C:\ProgramData\G-AntreEasy\audio`, berisi `DAFTAR-FILE.txt`); file di sana menimpa suara bawaan.
 Setup → **Tes suara** memutar contoh panggilan; daftar kata bisa diputar satu per satu.
 
 ## Memasang & memperbarui (Fase 9)
@@ -63,7 +60,7 @@ Setup → **Tes suara** memutar contoh panggilan; daftar kata bisa diputar satu 
 **Membuat installer** (di PC development, butuh internet saat pertama kali):
 
 ```bash
-npm run build:win     # hasil di dist/: antrian-cu-<versi>-setup.exe, .blockmap, latest.yml
+npm run build:win     # hasil di dist/: g-antreeasy-<versi>-setup.exe, .blockmap, latest.yml
 ```
 
 Opsional: taruh `vc_redist.x64.exe` (Microsoft Visual C++ Redistributable x64) di `build/vcredist/`
@@ -77,7 +74,7 @@ TCP 8080; keduanya dihapus saat uninstall. Setelah itu buka aplikasi dan atur pe
 **Merilis pembaruan:**
 1. Naikkan `version` di `package.json`, lalu `npm run build:win`.
 2. Salin **tiga file** dari `dist/` (`…-setup.exe`, `…-setup.exe.blockmap`, `latest.yml`) ke folder
-   `C:\ProgramData\AntrianCU\updates` di **PC server**.
+   `C:\ProgramData\G-AntreEasy\updates` di **PC server**.
 3. Selesai. PC server menyajikan folder itu lewat HTTP port 8080; setiap PC mengecek 30 detik setelah
    start dan tiap 4 jam, mengunduh di latar belakang, dan memasangnya **saat aplikasi ditutup**.
    Setup → *Pembaruan aplikasi* menampilkan status dan tombol *Pasang sekarang*.
@@ -103,7 +100,7 @@ jalan di PC development tanpa instalasi apa pun.
 
 Saat pertama jalan, layar **Setup** muncul untuk memilih peran PC dan alamat server.
 Buka lagi kapan saja dengan `Ctrl+Shift+F12`. Konfigurasi tersimpan di
-`%APPDATA%\antrian-cu\config.json` (password dienkripsi DPAPI Windows).
+`%APPDATA%\g-antreeasy\config.json` (password dienkripsi DPAPI Windows).
 
 ## Struktur
 
