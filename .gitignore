@@ -4,9 +4,11 @@ dist
 dist-ia32
 INSTALL
 showreel
+audio-lama
 System Volume Information
 *.log*
 .DS_Store
 *.tsbuildinfo
 .devdb
+
 
